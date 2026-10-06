@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dự đoán giá nhà đất</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1747;--purple:#35286f;--muted:#4a4570;--line:#e4e0f3;--bg:#f4f2fb;--accent:#f08a3c;--err:#b4261b;--errbg:#fdecea}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font-family:inherit}
+.view{display:none}
+.view.active{display:contents}
+header.top{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{max-width:1200px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;cursor:pointer;font-weight:800;font-size:20px;color:var(--ink)}
+nav{display:flex;flex-wrap:wrap;gap:0 28px;font-size:15px;font-weight:600}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:14px 0 11px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+nav button:hover{color:#6a55c9}
+nav button.on{border-bottom-color:var(--accent)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#231a55 0%,#3b2d82 55%,#5a3f8f 100%);color:#fff}
+.hero svg.bg{position:absolute;right:0;bottom:0;width:70%;height:100%;opacity:.16}
+.hero .in{position:relative;max-width:1200px;margin:0 auto;padding:88px 24px 96px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:40px}
+.banner{background:linear-gradient(135deg,#231a55 0%,#3b2d82 60%,#5a3f8f 100%);color:#fff}
+.banner .in{max-width:1200px;margin:0 auto;padding:40px 24px 72px}
+.banner h1{margin:0 0 8px;font-size:40px;font-weight:800;text-transform:uppercase}
+.banner p{margin:0;font-size:16px;color:#e6e1fa;max-width:640px;line-height:1.6}
+main{flex:1;max-width:1200px;width:100%;margin:0 auto;padding:48px 24px 56px}
+main.up{margin-top:-44px;padding-top:0}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px}
+.card.sh{box-shadow:0 8px 24px rgba(29,23,71,.10)}
+.card h2{margin:0 0 16px;font-size:20px;font-weight:800}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:50px;border:0;border-radius:4px;background:var(--accent);color:var(--ink);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.sec{background:#fff;border:1px solid var(--purple);color:var(--purple);width:auto;height:40px;padding:0 18px;font-size:13px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.opt{font-weight:400;color:var(--muted)}
+.req{color:var(--err)}
+.fg{margin-bottom:18px}
+.fg.s{margin-bottom:16px}
+.f{display:block;width:100%;height:46px;padding:0 12px;font-size:15px;border:1px solid #bdb6df;border-radius:6px;background:#fff;color:var(--ink)}
+.f:focus{outline:2px solid #6a55c9;outline-offset:1px}
+.f.bad{border-color:var(--err);background:var(--errbg)}
+.err{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--err);font-weight:600}
+.err::before{content:"⚠ "}
+.hint{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.unit{font-size:14px;color:var(--muted);min-width:24px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:#efeafb;text-align:left;font-weight:700}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+ul.leg{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px}
+ul.leg li{display:flex;align-items:center;gap:8px}
+.kpi{flex:1 1 180px}
+.kpi small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.kpi b{display:block;font-size:30px;font-weight:800;color:var(--purple);line-height:1.2}
+footer{background:var(--ink);color:#d9d4f2;font-size:14px;margin-top:auto}
+footer .wrap{padding:20px 24px}
+.ov{overflow-x:auto}
+/* Trạng thái */
+.stbox{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:300px;padding:24px;border-radius:8px;background:var(--bg)}
+.stbox h3{margin:0;font-size:18px;font-weight:700}
+.stbox p{margin:0;max-width:380px;font-size:14px;line-height:1.6;color:var(--muted)}
+.stbox.bad{background:var(--errbg);border:1px solid #f1b8b2}
+.stbox.bad h3{color:var(--err)}
+.spin{width:40px;height:40px;border:4px solid var(--line);border-top-color:var(--purple);border-radius:50%;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+<div class="wrap">
+<button class="brand" type="button" data-go="home">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#35286f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+Dự đoán giá nhà đất</button>
+<nav aria-label="Điều hướng chính">
+<button type="button" data-go="home">Giới thiệu đề tài</button>
+<button type="button" data-go="predict">Dự đoán giá</button>
+<button type="button" data-go="explore">Khám phá dữ liệu</button>
+<button type="button" data-go="eval">Đánh giá mô hình</button>
+</nav>
+</div>
+</header>
+
+<!-- ===== TRANG 1: GIỚI THIỆU ===== -->
+<div class="view" id="view-home">
+<section class="hero">
+<svg class="bg" viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<g fill="#fff"><rect x="520" y="140" width="110" height="280"/><rect x="650" y="60" width="130" height="360"/><rect x="800" y="180" width="100" height="240"/><rect x="920" y="100" width="120" height="320"/><rect x="1060" y="220" width="140" height="200"/><rect x="380" y="230" width="120" height="190"/><rect x="250" y="290" width="110" height="130"/></g>
+<g fill="#35286f"><rect x="540" y="165" width="14" height="18"/><rect x="570" y="165" width="14" height="18"/><rect x="600" y="165" width="14" height="18"/><rect x="540" y="215" width="14" height="18"/><rect x="570" y="215" width="14" height="18"/><rect x="600" y="215" width="14" height="18"/><rect x="675" y="95" width="14" height="18"/><rect x="705" y="95" width="14" height="18"/><rect x="735" y="95" width="14" height="18"/><rect x="675" y="150" width="14" height="18"/><rect x="705" y="150" width="14" height="18"/><rect x="735" y="150" width="14" height="18"/><rect x="675" y="205" width="14" height="18"/><rect x="705" y="205" width="14" height="18"/><rect x="735" y="205" width="14" height="18"/><rect x="820" y="210" width="14" height="18"/><rect x="850" y="210" width="14" height="18"/><rect x="945" y="135" width="14" height="18"/><rect x="975" y="135" width="14" height="18"/><rect x="1005" y="135" width="14" height="18"/><rect x="945" y="190" width="14" height="18"/><rect x="975" y="190" width="14" height="18"/><rect x="1005" y="190" width="14" height="18"/></g>
+</svg>
+<div class="in">
+<div style="flex:1 1 520px;min-width:0">
+<h1 style="margin:0 0 20px;font-size:56px;line-height:1.08;font-weight:800;text-transform:uppercase">Dự đoán giá bất động sản</h1>
+<p style="margin:0 0 12px;font-size:18px;line-height:1.6;font-weight:600;max-width:560px">Ứng dụng học máy để ước lượng giá bán căn hộ tại TP.HCM.</p>
+<p style="margin:0 0 32px;font-size:16px;line-height:1.7;max-width:560px;color:#e6e1fa">....</p>
+<button type="button" data-go="predict" style="background:var(--accent);color:var(--ink);font-weight:700;font-size:15px;border:0;cursor:pointer;padding:14px 28px;border-radius:4px;text-transform:uppercase;letter-spacing:.03em">Thử dự đoán ngay</button>
+</div>
+<aside style="flex:0 1 340px;min-width:260px;background:rgba(20,14,56,.72);border-top:4px solid var(--accent);padding:24px 28px;border-radius:0 0 6px 6px">
+<h2 style="margin:0 0 16px;font-size:20px;font-weight:700">Tóm tắt nhanh</h2>
+<dl style="margin:0;display:flex;flex-direction:column;gap:14px;font-size:14px;line-height:1.5">
+<div><dt style="font-weight:700;color:#f6b27a">Phạm vi</dt><dd style="margin:2px 0 0">Căn hộ tại TP.HCM</dd></div>
+<div><dt style="font-weight:700;color:#f6b27a">Đầu vào</dt><dd style="margin:2px 0 0">Diện tích (m²), số phòng ngủ, khu vực, loại hình</dd></div>
+<div><dt style="font-weight:700;color:#f6b27a">Đầu ra</dt><dd style="margin:2px 0 0">Giá bán ước tính (VNĐ), giá trên m² (VNĐ/m²), độ tin cậy (%)</dd></div>
+</dl>
+<button type="button" data-go="eval" style="margin-top:20px;background:#fff;color:var(--ink);font-size:13px;font-weight:600;border:0;cursor:pointer;padding:12px 18px;border-radius:3px">Xem đánh giá mô hình</button>
+</aside>
+</div>
+</section>
+<main>
+<h2 style="margin:0 0 24px;font-size:28px;font-weight:800">Tổng quan đề tài</h2>
+<div class="row" style="gap:20px">
+<article class="card" style="flex:1 1 240px">
+<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#35286f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+<h3 style="margin:14px 0 8px;font-size:18px;font-weight:700">Mục tiêu</h3>
+<p style="margin:0;font-size:14px;line-height:1.65;color:var(--muted)">....</p>
+</article>
+<article class="card" style="flex:1 1 240px">
+<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#35286f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7" ry="3"/><path d="M5 5.5v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/><path d="M5 11.5v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>
+<h3 style="margin:14px 0 8px;font-size:18px;font-weight:700">Dữ liệu</h3>
+<p style="margin:0;font-size:14px;line-height:1.65;color:var(--muted)">....</p>
+</article>
+<article class="card" style="flex:1 1 240px">
+<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#35286f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>
+<h3 style="margin:14px 0 8px;font-size:18px;font-weight:700">Phương pháp</h3>
+<p style="margin:0;font-size:14px;line-height:1.65;color:var(--muted)">....</p>
+</article>
+<article class="card" style="flex:1 1 240px">
+<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#35286f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="12" width="4" height="8"/><rect x="10" y="7" width="4" height="13"/><rect x="16.5" y="3" width="4" height="17"/></svg>
+<h3 style="margin:14px 0 8px;font-size:18px;font-weight:700">Kỳ vọng</h3>
+<p style="margin:0;font-size:14px;line-height:1.65;color:var(--muted)">....</p>
+</article>
+</div>
+<p style="margin:20px 0 0;font-size:13px;color:var(--muted);line-height:1.6"><b>Lưu ý:</b> kết quả dự đoán chỉ mang tính tham khảo, không thay thế định giá chuyên nghiệp.</p>
+</main>
+</div>
+
+<!-- ===== TRANG 2: DỰ ĐOÁN GIÁ ===== -->
+<div class="view" id="view-predict">
+<section class="banner"><div class="in"><h1>Dự đoán giá căn hộ</h1><p>Nhập thông tin căn hộ để nhận mức giá bán ước tính tại TP.HCM.</p></div></section>
+<main class="up">
+
+<div class="row">
+<!-- VỊ TRÍ BIỂU MẪU: cột trái -->
+<form id="pred-form" class="card sh" style="flex:1 1 380px;min-width:0;padding:28px" novalidate>
+<h2 style="font-size:22px;margin-bottom:6px">Nhập thông tin căn hộ</h2>
+<p style="margin:0 0 20px;font-size:13px;color:var(--muted)">Các trường có dấu <span class="req">*</span> là bắt buộc.</p>
+
+<div class="fg">
+<label for="dt">Diện tích <span class="req">*</span></label>
+<div style="display:flex;align-items:center;gap:10px">
+<input id="dt" type="text" inputmode="decimal" autocomplete="off" placeholder="Ví dụ: 65" class="f" aria-describedby="hint-dt err-dt" aria-required="true">
+<span class="unit">m²</span>
+</div>
+<p class="hint" id="hint-dt">Nhập số từ 10 đến 500. Dùng dấu phẩy cho số thập phân (ví dụ 65,5).</p>
+<p class="err" id="err-dt" role="alert" hidden></p>
+</div>
+
+<div class="fg">
+<label for="pn">Số phòng ngủ <span class="req">*</span></label>
+<select id="pn" class="f" aria-describedby="err-pn" aria-required="true">
+<option value="" disabled selected>Chọn số phòng ngủ</option>
+<option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4 trở lên</option>
+</select>
+<p class="err" id="err-pn" role="alert" hidden></p>
+</div>
+
+<div class="fg">
+<label for="vt">Vị trí / Khu vực <span class="req">*</span></label>
+<select id="vt" class="f" aria-describedby="err-vt" aria-required="true">
+<option value="" disabled selected>Chọn quận / khu vực</option>
+<option>Quận 1</option><option>Quận 2</option><option>Quận 7</option><option>Bình Thạnh</option><option>Thủ Đức</option>
+</select>
+<p class="err" id="err-vt" role="alert" hidden></p>
+</div>
+
+<div class="fg" style="margin-bottom:24px">
+<label for="lh">Loại hình <span class="opt">(không bắt buộc)</span></label>
+<select id="lh" class="f">
+<option value="" selected>Tất cả loại hình căn hộ</option>
+<option>Chung cư</option><option>Căn hộ dịch vụ</option><option>Penthouse / Duplex</option>
+</select>
+</div>
+
+<button type="submit" id="pred-btn" class="btn">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d1747" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>Dự đoán giá</button>
+</form>
+
+<!-- VỊ TRÍ KẾT QUẢ: cột phải (trên điện thoại nằm dưới biểu mẫu) -->
+<section class="card sh" style="flex:1.3 1 460px;min-width:0;padding:28px" aria-live="polite">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px">
+<h2 style="margin:0;font-size:22px">Kết quả dự đoán</h2>
+</div>
+
+<!-- Trạng thái 1: trống -->
+<div class="stbox" data-pg="pred" data-state="empty">
+<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#35286f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><rect x="9" y="12" width="6" height="8"/></svg>
+<h3>Chưa có kết quả</h3>
+<p>Nhập thông tin căn hộ ở biểu mẫu bên trái rồi bấm "Dự đoán giá" để xem mức giá ước tính.</p>
+</div>
+
+<!-- Trạng thái 2: đang tính -->
+<div class="stbox" data-pg="pred" data-state="loading" hidden>
+<div class="spin" aria-hidden="true"></div>
+<h3>Đang tính toán…</h3>
+<p>Mô hình đang ước lượng giá, vui lòng chờ trong giây lát.</p>
+</div>
+
+<!-- Trạng thái 3: lỗi nhập liệu -->
+<div class="stbox bad" data-pg="pred" data-state="input-err" hidden>
+<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#b4261b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.5" r=".6" fill="#b4261b"/></svg>
+<h3>Chưa thể dự đoán</h3>
+<p>Vui lòng kiểm tra các trường được đánh dấu màu đỏ ở biểu mẫu bên trái, sau đó bấm "Dự đoán giá" lại.</p>
+</div>
+
+<!-- Trạng thái 4: lỗi hệ thống -->
+<div class="stbox bad" data-pg="pred" data-state="sys-err" hidden>
+<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#b4261b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5"/><circle cx="12" cy="18" r=".6" fill="#b4261b"/></svg>
+<h3>Không thể kết nối đến mô hình</h3>
+<p>Đã có lỗi từ hệ thống, thông tin bạn nhập vẫn được giữ nguyên. Vui lòng thử lại sau ít phút.</p>
+<button type="button" class="btn sec" data-act="retry">Thử lại</button>
+</div>
+
+<!-- Trạng thái 5: thành công -->
+<div data-pg="pred" data-state="ok" hidden>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:20px;background:var(--bg);border-radius:8px;padding:24px;margin-bottom:16px">
+<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#35286f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><rect x="9" y="12" width="6" height="8"/></svg>
+<div>
+<div style="font-size:14px;font-weight:600;color:var(--muted)">Giá bán ước tính</div>
+<div style="font-size:36px;line-height:1.15;font-weight:800;color:var(--purple)">.... VNĐ</div>
+<div style="font-size:14px;color:var(--muted)">(≈ .... tỷ VNĐ)</div>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px">
+<div style="flex:1 1 200px;border:1px solid var(--line);border-radius:8px;padding:20px">
+<div style="font-size:14px;font-weight:600;color:var(--muted)">Giá trên m²</div>
+<div style="margin-top:8px;font-size:20px;font-weight:800">≈ ... VNĐ/m²</div>
+</div>
+<div style="flex:1 1 200px;border:1px solid var(--line);border-radius:8px;padding:20px">
+<div style="font-size:14px;font-weight:600;color:var(--muted)">Độ tin cậy</div>
+<div style="margin-top:8px;font-size:20px;font-weight:800">xx%</div>
+<div style="margin-top:8px;height:8px;border-radius:99px;background:var(--line);overflow:hidden"><div style="width:50%;height:100%;background:var(--purple)"></div></div>
+</div>
+</div>
+<div style="display:flex;align-items:flex-start;gap:14px;border:1px solid var(--line);border-radius:8px;padding:20px">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2a8c82" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>
+<div><div style="font-size:15px;font-weight:700">Trạng thái</div><p style="margin:4px 0 0;font-size:14px;line-height:1.6;color:var(--muted)">....</p></div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+
+<!-- ===== TRANG 3: KHÁM PHÁ DỮ LIỆU ===== -->
+<div class="view" id="view-explore">
+<section class="banner"><div class="in"><h1>Khám phá dữ liệu</h1><p>Xem phân bố giá căn hộ theo khu vực, loại hình và số phòng ngủ.</p></div></section>
+<main class="up">
+
+<div class="row">
+<form id="ex-form" class="card sh" style="flex:0 1 260px;min-width:220px" novalidate>
+<h2 style="font-size:20px;margin-bottom:18px">Bộ lọc</h2>
+<div class="fg s"><label for="kv">Khu vực</label>
+<select id="kv" class="f" style="height:44px;font-size:14px"><option>Tất cả quận/huyện</option><option>Quận 1</option><option>Quận 2</option><option>Quận 3</option><option>Quận 4</option><option>Quận 7</option><option>Bình Thạnh</option><option>Thủ Đức</option></select></div>
+<div class="fg s"><label for="flh">Loại hình</label>
+<select id="flh" class="f" style="height:44px;font-size:14px"><option>Tất cả loại hình</option><option>Chung cư</option><option>Căn hộ dịch vụ</option><option>Penthouse / Duplex</option></select></div>
+<div class="fg s"><label for="fpn">Số phòng ngủ</label>
+<select id="fpn" class="f" style="height:44px;font-size:14px"><option>Tất cả</option><option>1</option><option>2</option><option>3+</option></select></div>
+<div class="fg" style="margin-bottom:22px">
+<label for="a-from">Diện tích (m²)</label>
+<div style="display:flex;align-items:center;gap:8px">
+<input id="a-from" aria-label="Diện tích từ (m²)" type="text" inputmode="decimal" placeholder="Từ" class="f" style="height:44px;font-size:14px;min-width:0" aria-describedby="err-area">
+<span aria-hidden="true">–</span>
+<input id="a-to" aria-label="Diện tích đến (m²)" type="text" inputmode="decimal" placeholder="Đến" class="f" style="height:44px;font-size:14px;min-width:0" aria-describedby="err-area">
+</div>
+<p class="err" id="err-area" role="alert" hidden></p>
+</div>
+<button type="submit" class="btn" style="height:46px;font-size:14px">Áp dụng</button>
+</form>
+
+<div style="flex:1 1 560px;min-width:0" aria-live="polite">
+
+<!-- Đang tải -->
+<div class="card" data-pg="ex" data-state="loading" hidden>
+<div class="stbox" style="min-height:360px"><div class="spin" aria-hidden="true"></div><h3>Đang tải dữ liệu…</h3><p>Biểu đồ sẽ cập nhật theo bộ lọc bạn vừa chọn.</p></div>
+</div>
+
+<!-- Không có dữ liệu -->
+<div class="card" data-pg="ex" data-state="empty" hidden>
+<div class="stbox" style="min-height:360px">
+<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#35286f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/><path d="M8.5 11h5"/></svg>
+<h3>Không có dữ liệu phù hợp</h3>
+<p>Không tìm thấy căn hộ nào khớp với bộ lọc hiện tại. Hãy mở rộng khoảng diện tích hoặc chọn "Tất cả".</p>
+</div>
+</div>
+
+<!-- Có dữ liệu -->
+<div data-pg="ex" data-state="data" style="display:flex;flex-direction:column;gap:20px">
+<div class="row" style="gap:16px">
+<div class="card sh kpi"><small>Tổng số mẫu</small><b>....</b><small style="font-weight:400">căn hộ</small></div>
+<div class="card sh kpi"><small>Giá trung bình</small><b>....</b><small style="font-weight:400">VNĐ</small></div>
+<div class="card sh kpi"><small>Giá/m² trung bình</small><b>....</b><small style="font-weight:400">VNĐ/m²</small></div>
+</div>
+<section class="card">
+<h2 style="font-size:18px;margin-bottom:4px">Giá trung bình theo khu vực và loại hình</h2>
+<p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Đơn vị: tỷ VNĐ</p>
+<ul class="leg">
+<li><span style="width:12px;height:12px;background:#35286f;display:inline-block"></span>Chung cư</li>
+<li><span style="width:12px;height:12px;background:#d9731a;display:inline-block"></span>Căn hộ dịch vụ</li>
+<li><span style="width:12px;height:12px;background:#2a8c82;display:inline-block"></span>Penthouse / Duplex</li>
+</ul>
+<svg viewBox="0 0 640 270" role="img" aria-label="Biểu đồ cột nhóm giá trung bình (tỷ VNĐ) theo quận và loại hình" style="display:block;width:100%;height:auto">
+<g stroke="#e4e0f3"><line x1="50" y1="20" x2="625" y2="20"/><line x1="50" y1="60" x2="625" y2="60"/><line x1="50" y1="100" x2="625" y2="100"/><line x1="50" y1="140" x2="625" y2="140"/><line x1="50" y1="180" x2="625" y2="180"/></g>
+<line x1="50" y1="220" x2="625" y2="220" stroke="#8c85b8"/>
+<g font-size="11" fill="#4a4570"><text x="10" y="12">tỷ VNĐ</text></g>
+<g fill="#35286f"><rect x="59" y="130" width="20" height="90"/><rect x="141" y="170" width="20" height="50"/><rect x="223" y="150" width="20" height="70"/><rect x="305" y="120" width="20" height="100"/><rect x="387" y="96" width="20" height="124"/><rect x="469" y="124" width="20" height="96"/><rect x="551" y="150" width="20" height="70"/></g>
+<g fill="#d9731a"><rect x="81" y="170" width="20" height="50"/><rect x="163" y="156" width="20" height="64"/><rect x="245" y="130" width="20" height="90"/><rect x="327" y="110" width="20" height="110"/><rect x="409" y="90" width="20" height="130"/><rect x="491" y="104" width="20" height="116"/><rect x="573" y="136" width="20" height="84"/></g>
+<g fill="#2a8c82"><rect x="103" y="120" width="20" height="100"/><rect x="185" y="100" width="20" height="120"/><rect x="267" y="76" width="20" height="144"/><rect x="349" y="60" width="20" height="160"/><rect x="431" y="50" width="20" height="170"/><rect x="513" y="64" width="20" height="156"/><rect x="595" y="84" width="20" height="136"/></g>
+<g font-size="12" fill="#4a4570" text-anchor="middle"><text x="91" y="238">Q1</text><text x="173" y="238">Q2</text><text x="255" y="238">Q3</text><text x="337" y="238">Q4</text><text x="419" y="238">Q7</text><text x="501" y="238">Bình Thạnh</text><text x="583" y="238">Thủ Đức</text><text x="337" y="262">Quận / Huyện</text></g>
+</svg>
+</section>
+<div class="row" style="gap:20px">
+<section class="card" style="flex:1 1 320px;min-width:0">
+<h2 style="font-size:18px;margin-bottom:4px">Số lượng căn hộ theo loại hình</h2>
+<p style="margin:0 0 8px;font-size:13px;color:var(--muted)">Đơn vị: căn hộ</p>
+<svg viewBox="0 0 400 230" role="img" aria-label="Biểu đồ cột số lượng căn hộ theo loại hình" style="display:block;width:100%;height:auto">
+<g stroke="#e4e0f3"><line x1="50" y1="20" x2="390" y2="20"/><line x1="50" y1="60" x2="390" y2="60"/><line x1="50" y1="100" x2="390" y2="100"/><line x1="50" y1="140" x2="390" y2="140"/></g>
+<line x1="50" y1="180" x2="390" y2="180" stroke="#8c85b8"/>
+<rect x="72" y="60" width="70" height="120" fill="#35286f"/><rect x="185" y="112" width="70" height="68" fill="#d9731a"/><rect x="298" y="151" width="70" height="29" fill="#2a8c82"/>
+<g font-size="11" fill="#4a4570" text-anchor="middle"><text x="107" y="198">Chung cư</text><text x="220" y="198">Căn hộ DV</text><text x="333" y="198">Penthouse/Duplex</text><text x="220" y="222">Loại hình</text></g>
+</svg>
+</section>
+<section class="card" style="flex:1 1 320px;min-width:0">
+<h2 style="font-size:18px;margin-bottom:4px">Tỷ lệ phân bố theo khu vực</h2>
+<p style="margin:0 0 8px;font-size:13px;color:var(--muted)">Đơn vị: % số mẫu</p>
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 28px">
+<svg viewBox="0 0 42 42" role="img" aria-label="Biểu đồ tròn tỷ lệ theo khu vực" style="display:block;width:170px;height:170px">
+<circle cx="21" cy="21" r="15.9155" fill="none" stroke="#35286f" stroke-width="9" stroke-dasharray="18 82" stroke-dashoffset="25"/>
+<circle cx="21" cy="21" r="15.9155" fill="none" stroke="#d9731a" stroke-width="9" stroke-dasharray="15 85" stroke-dashoffset="7"/>
+<circle cx="21" cy="21" r="15.9155" fill="none" stroke="#2a8c82" stroke-width="9" stroke-dasharray="14 86" stroke-dashoffset="92"/>
+<circle cx="21" cy="21" r="15.9155" fill="none" stroke="#7b6bd6" stroke-width="9" stroke-dasharray="12 88" stroke-dashoffset="78"/>
+<circle cx="21" cy="21" r="15.9155" fill="none" stroke="#c9c3e6" stroke-width="9" stroke-dasharray="41 59" stroke-dashoffset="66"/>
+</svg>
+<ul class="leg" style="flex-direction:column;gap:6px;margin:0">
+<li><span style="width:12px;height:12px;background:#35286f;display:inline-block"></span>Q1 (..%)</li>
+<li><span style="width:12px;height:12px;background:#d9731a;display:inline-block"></span>Q2 (..%)</li>
+<li><span style="width:12px;height:12px;background:#2a8c82;display:inline-block"></span>Q3 (..%)</li>
+<li><span style="width:12px;height:12px;background:#7b6bd6;display:inline-block"></span>Q4 (..%)</li>
+<li><span style="width:12px;height:12px;background:#c9c3e6;display:inline-block"></span>Khác (..%)</li>
+</ul>
+</div>
+</section>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+<!-- ===== TRANG 4: ĐÁNH GIÁ MÔ HÌNH ===== -->
+<div class="view" id="view-eval">
+<section class="banner"><div class="in"><h1>Đánh giá mô hình</h1><p>Đối chiếu giá thực tế với giá dự đoán của mô hình.</p></div></section>
+<main class="up" style="display:flex;flex-direction:column;gap:24px">
+<div class="row">
+<section class="card sh" style="flex:1 1 480px;min-width:0">
+<h2 style="margin-bottom:4px">So sánh giá thực tế và dự đoán</h2>
+<p style="margin:0 0 10px;font-size:13px;color:var(--muted)">Đơn vị: tỷ VNĐ, theo từng mẫu dữ liệu kiểm thử</p>
+<ul class="leg">
+<li><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="#35286f" stroke-width="3"/></svg>Giá thực tế</li>
+<li><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="#d9731a" stroke-width="3" stroke-dasharray="7 4"/></svg>Giá dự đoán</li>
+</ul>
+<svg viewBox="0 0 580 250" role="img" aria-label="Biểu đồ đường giá thực tế và giá dự đoán" style="display:block;width:100%;height:auto">
+<g stroke="#e4e0f3"><line x1="45" y1="20" x2="565" y2="20"/><line x1="45" y1="65" x2="565" y2="65"/><line x1="45" y1="110" x2="565" y2="110"/><line x1="45" y1="155" x2="565" y2="155"/><line x1="45" y1="200" x2="565" y2="200"/></g>
+<g font-size="12" fill="#4a4570" text-anchor="middle"><text x="305" y="242">Mẫu dữ liệu</text></g>
+<polyline fill="none" stroke="#35286f" stroke-width="3" stroke-linejoin="round" points="60,146 104,128 148,137 192,105 236,83 280,110 324,132 368,92 412,65 456,96 500,119 544,101"/>
+<polyline fill="none" stroke="#d9731a" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5" points="60,137 104,132 148,124 192,114 236,96 280,101 324,124 368,105 412,78 456,88 500,128 544,96"/>
+</svg>
+</section>
+</div>
+<div class="row">
+<section class="card" style="flex:1.6 1 520px;min-width:0">
+<h2>Dự báo và so sánh</h2>
+<div class="ov"><table>
+<thead><tr><th>STT</th><th>Diện tích (m²)</th><th>Phòng ngủ</th><th>Khu vực</th><th>Giá thực tế (tỷ VNĐ)</th><th>Giá dự đoán (tỷ VNĐ)</th><th>Sai số (%)</th></tr></thead>
+<tbody>
+<tr><td>....</td><td>....</td><td>....</td><td>....</td><td>....</td><td>....</td><td>....</td></tr>
+<tr><td>....</td><td>....</td><td>....</td><td>....</td><td>....</td><td>....</td><td>....</td></tr>
+</tbody></table></div>
+<p style="margin:12px 0 0;font-size:13px;color:var(--muted)">Sai số (%) = |giá thực tế − giá dự đoán| ÷ giá thực tế × 100.</p>
+</section>
+<section class="card" style="flex:1 1 300px;min-width:0">
+<h2>Nhận xét</h2>
+<p style="margin:0;font-size:14px;color:var(--muted)">....</p>
+</section>
+</div>
+</main>
+</div>
+
+<footer>
+<div class="wrap">
+<span style="display:flex;align-items:center;gap:8px;font-weight:700;color:#fff">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+Dự đoán giá nhà đất</span>
+<span>© 2026. Tất cả quyền được bảo lưu.</span>
+</div>
+</footer>
+
+<script>
+(function () {
+  var views = ['home', 'predict', 'explore', 'eval'];
+  var titles = { home: 'Giới thiệu đề tài', predict: 'Dự đoán giá', explore: 'Khám phá dữ liệu', eval: 'Đánh giá mô hình' };
+  function $(id) { return document.getElementById(id); }
+
+  /* ---- Điều hướng ---- */
+  function show(id, push) {
+    if (views.indexOf(id) < 0) id = 'home';
+    views.forEach(function (v) { $('view-' + v).classList.toggle('active', v === id); });
+    document.querySelectorAll('nav button').forEach(function (b) {
+      var on = b.getAttribute('data-go') === id;
+      b.classList.toggle('on', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    document.title = titles[id] + ' – Dự đoán giá nhà đất';
+    if (push) { try { history.replaceState(null, '', '#' + id); } catch (e) { location.hash = id; } }
+    window.scrollTo(0, 0);
+  }
+
+  /* ---- Trạng thái vùng kết quả ---- */
+  function setState(pg, name) {
+    document.querySelectorAll('[data-pg="' + pg + '"]').forEach(function (el) {
+      el.hidden = el.getAttribute('data-state') !== name;
+    });
+  }
+
+  function setErr(fieldId, errId, msg) {
+    var f = $(fieldId), e = $(errId);
+    if (msg) { e.textContent = msg; e.hidden = false; if (f) { f.classList.add('bad'); f.setAttribute('aria-invalid', 'true'); } }
+    else { e.textContent = ''; e.hidden = true; if (f) { f.classList.remove('bad'); f.removeAttribute('aria-invalid'); } }
+  }
+
+  function toNum(s) {
+    s = String(s).trim();
+    if (!/^\d+([.,]\d+)?$/.test(s)) return NaN;
+    return Number(s.replace(',', '.'));
+  }
+
+  /* ---- Trang Dự đoán giá ---- */
+  var timer;
+  function validatePred() {
+    var first = null, ok = true;
+    var raw = $('dt').value.trim(), n = toNum(raw), m = '';
+    if (!raw) m = 'Vui lòng nhập diện tích.';
+    else if (isNaN(n)) m = 'Diện tích phải là một số (ví dụ: 65 hoặc 65,5).';
+    else if (n < 10 || n > 500) m = 'Diện tích phải từ 10 đến 500 m².';
+    setErr('dt', 'err-dt', m); if (m) { ok = false; first = first || $('dt'); }
+
+    m = $('pn').value ? '' : 'Vui lòng chọn số phòng ngủ.';
+    setErr('pn', 'err-pn', m); if (m) { ok = false; first = first || $('pn'); }
+
+    m = $('vt').value ? '' : 'Vui lòng chọn quận / khu vực.';
+    setErr('vt', 'err-vt', m); if (m) { ok = false; first = first || $('vt'); }
+
+    if (first) first.focus();
+    return ok;
+  }
+  function clearPredErrors() {
+    setErr('dt', 'err-dt', ''); setErr('pn', 'err-pn', ''); setErr('vt', 'err-vt', '');
+  }
+  $('pred-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearTimeout(timer);
+    if (!validatePred()) { setState('pred', 'input-err'); return; }
+    $('pred-btn').disabled = true;
+    setState('pred', 'loading');
+    timer = setTimeout(function () { $('pred-btn').disabled = false; setState('pred', 'ok'); }, 900);
+  });
+  ['dt', 'pn', 'vt'].forEach(function (id) {
+    $(id).addEventListener('input', function () { setErr(id, 'err-' + id, ''); });
+    $(id).addEventListener('change', function () { setErr(id, 'err-' + id, ''); });
+  });
+
+  /* ---- Trang Khám phá dữ liệu ---- */
+  $('ex-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = $('a-from').value.trim(), b = $('a-to').value.trim(), m = '';
+    var na = a ? toNum(a) : null, nb = b ? toNum(b) : null;
+    if ((a && isNaN(na)) || (b && isNaN(nb))) m = 'Diện tích phải là số, không âm (ví dụ: 50 hoặc 65,5).';
+    else if (na !== null && nb !== null && na > nb) m = "Diện tích 'Từ' phải nhỏ hơn hoặc bằng 'Đến'.";
+    $('a-from').classList.toggle('bad', !!m); $('a-to').classList.toggle('bad', !!m);
+    var er = $('err-area'); er.textContent = m; er.hidden = !m;
+    if (m) { $('a-from').focus(); return; }
+    setState('ex', 'loading');
+    setTimeout(function () { setState('ex', 'data'); }, 700);
+  });
+
+  /* ---- Nút xem trước trạng thái, thử lại, điều hướng ---- */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-act="retry"]')) { $('pred-form').requestSubmit(); return; }
+    var t = e.target.closest('[data-go]');
+    if (t) show(t.getAttribute('data-go'), true);
+  });
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1), false); });
+
+  setState('pred', 'empty');
+  setState('ex', 'data');
+  show(location.hash.slice(1) || 'home', false);
+})();
+</script>
+</body>
+</html>
