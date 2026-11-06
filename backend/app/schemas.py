@@ -4,12 +4,14 @@ from pydantic import BaseModel, Field, field_validator
 
 
 class AreaNameEnum(str, Enum):
-    QUAN_1 = "Quận 1"
-    QUAN_3 = "Quận 3"
-    QUAN_7 = "Quận 7"
     BINH_THANH = "Bình Thạnh"
-    THU_DUC = "Thủ Đức"
     GO_VAP = "Gò Vấp"
+    QUAN_10 = "Quận 10"
+    QUAN_2 = "Quận 2"
+    QUAN_4 = "Quận 4"
+    QUAN_7 = "Quận 7"
+    QUAN_B = "Quận B"
+    THU_DUC = "Thủ Đức"
     TAN_BINH = "Tân Bình"
 
 
