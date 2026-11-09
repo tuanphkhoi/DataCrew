@@ -1,186 +1,246 @@
-# ============================================================
-# M2 - XAY DUNG BASELINE DU DOAN GIA CAN HO
-# Du lieu dau vao: bds_hcm_du_lieu_tho.csv
-# Baseline 1: Trung vi gia tren toan bo tap Train
-# Baseline 2: Trung vi gia theo khu vuc, fallback trung vi toan cuc
-# ============================================================
+import argparse
+import json
+from pathlib import Path
+from datetime import datetime
+import platform
 
-import re
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
+import sklearn
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import Ridge
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-# 1. DOC DU LIEU
-FILE_INPUT = "bds_hcm_du_lieu_tho.csv"
-RANDOM_STATE = 42
-TEST_SIZE = 0.20
 
-df = pd.read_csv(FILE_INPUT)
+FEATURES_NUM = ["area_m2", "bedrooms"]
+FEATURES_CAT = ["area_name"]
+TARGET = "price_vnd"
+ID_COL = "listing_id"
+SEED = 42
 
-# Kiem tra cac cot can thiet
-required_columns = ["listing_id", "raw_address", "raw_features", "raw_price"]
-for col in required_columns:
-    if col not in df.columns:
-        raise ValueError(f"Thieu cot bat buoc: {col}")
 
-# 2. CHUAN HOA DU LIEU
-def parse_area_name(address):
-    """Lay ten khu vuc tu dia chi."""
-    if pd.isna(address):
-        return np.nan
+def make_pipeline(model_name):
+    numeric_pipeline = Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
+        ("scaler", StandardScaler())
+    ])
 
-    address = str(address).strip()
-    address = re.sub(r",\s*TPHCM\s*$", "", address, flags=re.IGNORECASE)
-    address = re.sub(r"^Phường ngẫu nhiên,\s*", "", address, flags=re.IGNORECASE)
-    return address.strip()
+    categorical_pipeline = Pipeline([
+        ("imputer", SimpleImputer(strategy="most_frequent")),
+        ("onehot", OneHotEncoder(handle_unknown="ignore"))
+    ])
 
-def parse_area_m2(features):
-    """Lay dien tich tu chuoi, vi du: '2 PN - 68 m²'."""
-    if pd.isna(features):
-        return np.nan
+    preprocessing = ColumnTransformer([
+        ("num", numeric_pipeline, FEATURES_NUM),
+        ("cat", categorical_pipeline, FEATURES_CAT)
+    ])
 
-    match = re.search(r"(\d+(?:[.,]\d+)?)\s*m", str(features), flags=re.IGNORECASE)
-    if not match:
-        return np.nan
-
-    return float(match.group(1).replace(",", "."))
-
-def parse_bedrooms(features):
-    """Lay so phong ngu; Studio duoc quy uoc la 0 phong ngu."""
-    if pd.isna(features):
-        return np.nan
-
-    features = str(features)
-    if re.search(r"studio", features, flags=re.IGNORECASE):
-        return 0
-
-    match = re.search(r"(\d+)\s*PN", features, flags=re.IGNORECASE)
-    if match:
-        return int(match.group(1))
-
-    return np.nan
-
-def parse_price_vnd(price):
-    """Chuyen gia dang '3.2 Ty' hoac '950 Trieu' thanh VNĐ."""
-    if pd.isna(price):
-        return np.nan
-
-    value = str(price).strip().lower()
-    match = re.search(r"(\d+(?:[.,]\d+)?)\s*(tỷ|ty|triệu|trieu)", value)
-
-    if not match:
-        return np.nan
-
-    number = float(match.group(1).replace(",", "."))
-    unit = match.group(2)
-
-    if unit in ["tỷ", "ty"]:
-        return number * 1_000_000_000
+    if model_name == "Ridge":
+        model = Ridge(alpha=1.0)
+    elif model_name == "RandomForest":
+        model = RandomForestRegressor(
+            n_estimators=300,
+            max_depth=None,
+            min_samples_split=2,
+            min_samples_leaf=1,
+            random_state=SEED,
+            n_jobs=-1
+        )
     else:
-        return number * 1_000_000
+        raise ValueError("Model không hợp lệ.")
 
-df["area_name"] = df["raw_address"].apply(parse_area_name)
-df["area_m2"] = df["raw_features"].apply(parse_area_m2)
-df["bedrooms"] = df["raw_features"].apply(parse_bedrooms)
-df["price_vnd"] = df["raw_price"].apply(parse_price_vnd)
+    return Pipeline([
+        ("preprocessing", preprocessing),
+        ("model", model)
+    ])
 
-# Chi giu cac dong co du thong tin can thiet
-df = df.dropna(subset=["listing_id", "area_name", "price_vnd"]).copy()
-df = df[df["price_vnd"] > 0].copy()
 
-if len(df) < 5:
-    raise ValueError("Khong du du lieu hop le de chia Train/Test.")
-
-# Luu du lieu da chuan hoa de kiem tra
-clean_columns = [
-    "listing_id", "area_name", "area_m2", "bedrooms",
-    "price_vnd", "raw_price", "source"
-]
-clean_columns = [c for c in clean_columns if c in df.columns]
-df[clean_columns].to_csv("du_lieu_da_chuan_hoa.csv", index=False, encoding="utf-8-sig")
-
-# 3. CHIA TRAIN VA TEST
-# Luu y: file hien tai khong co property_group_id de gom cac tin cung mot can ho.
-# Vi vay tam thoi chia theo listing_id; can thay bang split_manifest cua SV1 khi co.
-train, test = train_test_split(
-    df,
-    test_size=TEST_SIZE,
-    random_state=RANDOM_STATE
-)
-
-# Luu manifest de cac mo hinh khac co the dung cung mot split
-manifest = pd.concat([
-    train[["listing_id"]].assign(split="train"),
-    test[["listing_id"]].assign(split="test")
-], ignore_index=True)
-manifest.to_csv("split_manifest_baseline.csv", index=False, encoding="utf-8-sig")
-
-# 4. XAY DUNG BASELINE 1: TRUNG VI TOAN CUC
-global_median = train["price_vnd"].median()
-pred_global = np.full(len(test), global_median)
-
-# 5. XAY DUNG BASELINE 2: TRUNG VI THEO KHU VUC
-median_by_area = train.groupby("area_name")["price_vnd"].median()
-pred_by_area = test["area_name"].map(median_by_area)
-
-# Khu vuc chua xuat hien trong Train -> fallback ve trung vi toan cuc
-pred_by_area = pred_by_area.fillna(global_median).to_numpy()
-
-# 6. HAM DANH GIA
-def evaluate_model(name, y_true, y_pred):
-    mae = mean_absolute_error(y_true, y_pred)
-    rmse = np.sqrt(mean_squared_error(y_true, y_pred))
-    r2 = r2_score(y_true, y_pred)
-
+def calculate_metrics(y_true, y_pred):
     return {
-        "model": name,
-        "MAE_VND": mae,
-        "RMSE_VND": rmse,
-        "R2": r2
+        "MAE_VND": float(mean_absolute_error(y_true, y_pred)),
+        "RMSE_VND": float(np.sqrt(mean_squared_error(y_true, y_pred))),
+        "R2": float(r2_score(y_true, y_pred))
     }
 
-y_test = test["price_vnd"].to_numpy()
 
-results = pd.DataFrame([
-    evaluate_model("Baseline trung vi toan cuc", y_test, pred_global),
-    evaluate_model("Baseline trung vi theo khu vuc", y_test, pred_by_area)
-])
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--data",
+        default="data/bds_hcm_du_lieu_sach_tuan3.csv",
+        help="Đường dẫn đến file CSV đã làm sạch"
+    )
+    args = parser.parse_args()
 
-results.to_csv("ket_qua_baseline.csv", index=False, encoding="utf-8-sig")
+    project_dir = Path(__file__).resolve().parents[2]
+    data_path = Path(args.data)
+    if not data_path.is_absolute():
+        data_path = project_dir / data_path
 
-# 7. LUU DU DOAN TUNG DONG DE PHAN TICH
-predictions = test[["listing_id", "area_name", "price_vnd"]].copy()
-predictions["pred_baseline_global"] = pred_global
-predictions["pred_baseline_area"] = pred_by_area
-predictions.to_csv("du_doan_baseline_test.csv", index=False, encoding="utf-8-sig")
+    models_dir = project_dir / "models"
+    reports_dir = project_dir / "reports"
+    models_dir.mkdir(exist_ok=True)
+    reports_dir.mkdir(exist_ok=True)
 
-# 8. IN KET QUA
-print("\n========== THONG TIN DU LIEU ==========")
-print("So dong hop le:", len(df))
-print("So dong Train:", len(train))
-print("So dong Test:", len(test))
-print("So khu vuc:", df["area_name"].nunique())
-print("Trung vi gia Train: {:,.0f} VNĐ".format(global_median))
+    df = pd.read_csv(data_path)
 
-print("\n========== KET QUA BASELINE ==========")
-print(results.to_string(index=False, formatters={
-    "MAE_VND": lambda x: f"{x:,.0f}",
-    "RMSE_VND": lambda x: f"{x:,.0f}",
-    "R2": lambda x: f"{x:.4f}"
-}))
+    required = [ID_COL] + FEATURES_NUM + FEATURES_CAT + [TARGET]
+    missing_columns = [c for c in required if c not in df.columns]
+    if missing_columns:
+        raise ValueError(f"Thiếu cột bắt buộc: {missing_columns}")
 
-print("\nDa tao cac file:")
-print("1. du_lieu_da_chuan_hoa.csv")
-print("2. split_manifest_baseline.csv")
-print("3. ket_qua_baseline.csv")
-print("4. du_doan_baseline_test.csv")
+    df = df[required].copy()
+    df = df.dropna(subset=[ID_COL, TARGET])
+    df = df.drop_duplicates(subset=[ID_COL])
 
-# Canh bao ve nguon du lieu
-if "source" in df.columns:
-    print("\nNguon du lieu:")
-    print(df["source"].value_counts(dropna=False).to_string())
-    if df["source"].astype(str).str.contains("fallback", case=False).any():
-        print("CANH BAO: Du lieu co nhan fallback. Chi nen dung de thu nghiem code,")
-        print("khong xem metric nay la ket qua danh gia du lieu thi truong thuc te.")
+    df["area_m2"] = pd.to_numeric(df["area_m2"], errors="coerce")
+    df["bedrooms"] = pd.to_numeric(df["bedrooms"], errors="coerce")
+    df[TARGET] = pd.to_numeric(df[TARGET], errors="coerce")
+    df = df.dropna(subset=[TARGET])
+    df = df[(df["area_m2"] > 0) & (df[TARGET] > 0)]
 
+    if len(df) < 30:
+        raise ValueError("Dữ liệu quá ít để chia train/validation/test.")
+
+    # Chia ngẫu nhiên cố định 70% / 15% / 15%.
+    # Dùng khi chưa có split_manifest/group_id/thời gian đăng tin.
+    rng = np.random.default_rng(SEED)
+    shuffled_indices = rng.permutation(df.index.to_numpy())
+    n = len(shuffled_indices)
+    n_train = int(n * 0.70)
+    n_val = int(n * 0.15)
+
+    train_ids = set(shuffled_indices[:n_train])
+    val_ids = set(shuffled_indices[n_train:n_train + n_val])
+    test_ids = set(shuffled_indices[n_train + n_val:])
+
+    split = pd.DataFrame({
+        ID_COL: df[ID_COL],
+        "split": [
+            "train" if i in train_ids else
+            "validation" if i in val_ids else "test"
+            for i in df.index
+        ]
+    })
+    split.to_csv(reports_dir / "split_manifest.csv", index=False)
+
+    train_df = df[df.index.isin(train_ids)].copy()
+    val_df = df[df.index.isin(val_ids)].copy()
+    test_df = df[df.index.isin(test_ids)].copy()
+
+    X_train = train_df[FEATURES_NUM + FEATURES_CAT]
+    y_train = train_df[TARGET]
+    X_val = val_df[FEATURES_NUM + FEATURES_CAT]
+    y_val = val_df[TARGET]
+    X_test = test_df[FEATURES_NUM + FEATURES_CAT]
+    y_test = test_df[TARGET]
+
+    # M2: Baseline dự đoán bằng trung vị giá của tập train.
+    baseline_value = float(y_train.median())
+    baseline_val_pred = np.full(len(y_val), baseline_value)
+    baseline_test_pred = np.full(len(y_test), baseline_value)
+    validation_results = [{
+        "model": "Baseline_Median",
+        **calculate_metrics(y_val, baseline_val_pred)
+    }]
+
+    # M3: Huấn luyện Ridge và Random Forest.
+    candidates = {}
+    for model_name in ["Ridge", "RandomForest"]:
+        pipeline = make_pipeline(model_name)
+        pipeline.fit(X_train, y_train)
+        val_pred = pipeline.predict(X_val)
+        validation_results.append({
+            "model": model_name,
+            **calculate_metrics(y_val, val_pred)
+        })
+        candidates[model_name] = pipeline
+
+    validation_df = pd.DataFrame(validation_results)
+    validation_df.to_csv(reports_dir / "validation_metrics.csv", index=False)
+
+    # Chọn mô hình có MAE validation thấp nhất.
+    best_row = validation_df.sort_values("MAE_VND").iloc[0]
+    best_model_name = best_row["model"]
+
+    if best_model_name == "Baseline_Median":
+        final_model = None
+        final_test_pred = baseline_test_pred
+    else:
+        # Huấn luyện lại mô hình đã chọn trên train + validation.
+        train_val_df = pd.concat([train_df, val_df], axis=0)
+        final_model = make_pipeline(best_model_name)
+        final_model.fit(
+            train_val_df[FEATURES_NUM + FEATURES_CAT],
+            train_val_df[TARGET]
+        )
+        final_test_pred = final_model.predict(X_test)
+        import joblib
+        joblib.dump(final_model, models_dir / "pipeline.joblib")
+
+    # Chỉ đánh giá test sau khi đã chọn mô hình bằng validation.
+    test_metrics = calculate_metrics(y_test, final_test_pred)
+    pd.DataFrame([{
+        "model": best_model_name,
+        **test_metrics
+    }]).to_csv(reports_dir / "test_metrics.csv", index=False)
+
+    # Lưu dự đoán test để kiểm tra sai số.
+    prediction_df = test_df[[ID_COL, "area_name", "area_m2", "bedrooms", TARGET]].copy()
+    prediction_df["predicted_price_vnd"] = final_test_pred
+    prediction_df["absolute_error_vnd"] = (
+        prediction_df[TARGET] - prediction_df["predicted_price_vnd"]
+    ).abs()
+    prediction_df.to_csv(reports_dir / "test_predictions.csv", index=False)
+
+    # Phân tích sai số theo khu vực.
+    error_by_area = prediction_df.groupby("area_name").agg(
+        sample_count=(TARGET, "count"),
+        MAE_VND=("absolute_error_vnd", "mean")
+    ).reset_index()
+    error_by_area.to_csv(reports_dir / "error_analysis_by_area.csv", index=False)
+
+    metadata = {
+        "model_name": best_model_name,
+        "model_version": "1.0",
+        "features_numeric": FEATURES_NUM,
+        "features_categorical": FEATURES_CAT,
+        "target": TARGET,
+        "target_unit": "VND",
+        "baseline_median_train_vnd": baseline_value,
+        "random_state": SEED,
+        "split_ratio": {"train": 0.70, "validation": 0.15, "test": 0.15},
+        "row_count_after_basic_checks": int(len(df)),
+        "train_rows": int(len(train_df)),
+        "validation_rows": int(len(val_df)),
+        "test_rows": int(len(test_df)),
+        "test_metrics": test_metrics,
+        "created_at": datetime.now().isoformat(timespec="seconds"),
+        "python_version": platform.python_version(),
+        "scikit_learn_version": sklearn.__version__,
+        "data_file": data_path.name,
+        "note": "Random split used because source data has no property_group_id or posted_at. Confirm split with SV1."
+    }
+    with open(models_dir / "metadata.json", "w", encoding="utf-8") as f:
+        json.dump(metadata, f, ensure_ascii=False, indent=4)
+
+    print("\nHOÀN THÀNH HUẤN LUYỆN")
+    print(f"Mô hình được chọn: {best_model_name}")
+    print(f"Số dòng: {len(df)}")
+    print(f"Train/Validation/Test: {len(train_df)}/{len(val_df)}/{len(test_df)}")
+    print(f"MAE test: {test_metrics['MAE_VND']:,.0f} VND")
+    print(f"RMSE test: {test_metrics['RMSE_VND']:,.0f} VND")
+    print(f"R2 test: {test_metrics['R2']:.4f}")
+    print(f"Kết quả được lưu trong: {reports_dir}")
+    if final_model is not None:
+        print(f"Pipeline được lưu tại: {models_dir / 'pipeline.joblib'}")
+    else:
+        print("Baseline được chọn; không tạo pipeline.joblib vì đây là mô hình hằng số.")
+
+
+if __name__ == "__main__":
+    main()
