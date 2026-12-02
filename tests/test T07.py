@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
@@ -7,8 +8,8 @@ import requests
 BASE_URL = "http://127.0.0.1:8000"
 PREDICT_ENDPOINT = f"{BASE_URL}/predict"
 
-# Sửa lại đường dẫn nếu file test nằm ngoài thư mục gốc DataCrew
-PIPELINE_PATH = r"D:\Tuan Khoi\Tài liệu đại học\NMKT\DataCrew\models\pipeline.joblib"
+# Dùng đường dẫn tương đối theo thư mục gốc repository (chạy được trên mọi máy)
+PIPELINE_PATH = str(Path(__file__).resolve().parents[1] / "models" / "pipeline.joblib")
 
 # Ngưỡng sai số cho phép (tuyệt đối theo VNĐ và tương đối)
 ABS_TOL = 1_000_000.0   # 1 triệu VNĐ (điều chỉnh nếu cần chặt hơn, ví dụ 10.0)

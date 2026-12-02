@@ -1,10 +1,12 @@
+from pathlib import Path
 import pandas as pd
 
-BASE_DATA_DIR = r"D:\Tuan Khoi\Tài liệu đại học\NMKT\DataCrew\data"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+BASE_DATA_DIR = REPO_ROOT / "data"
 
-RAW_CSV_PATH = rf"{BASE_DATA_DIR}\bds_hcm_du_lieu_tho.csv"
-PRICE_VND_CSV_PATH = rf"{BASE_DATA_DIR}\bds_hcm_du_lieu_gia_vnd.csv"
-CLEAN_CSV_PATH = rf"{BASE_DATA_DIR}\bds_hcm_du_lieu_sach_tuan3.csv"
+RAW_CSV_PATH = BASE_DATA_DIR / "bds_hcm_du_lieu_tho.csv"
+PRICE_VND_CSV_PATH = BASE_DATA_DIR / "bds_hcm_du_lieu_gia_vnd.csv"
+CLEAN_CSV_PATH = BASE_DATA_DIR / "bds_hcm_du_lieu_sach_tuan3.csv"
 
 
 def run_t01_data_cleaning():

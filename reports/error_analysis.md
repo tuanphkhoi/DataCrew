@@ -1,60 +1,58 @@
-# Phan tich sai so mo hinh (SV2)
+# Phân tích sai số mô hình (SV2)
 
-## Pham vi danh gia
+## Phạm vi đánh giá
 
-- So mau sau kiem tra: 812.
-- Train/Validation/Test: 568/121/123.
-- Chia ngau nhien theo seed=42, ty le 70/15/15.
-- Baseline va Ridge duoc danh gia tren cung tap Test.
-- Ridge duoc fit tren Train+Validation; tap Test khong duoc dung de fit.
+- Số mẫu sau kiểm tra: 820.
+- Train/Validation/Test: 574/123/123.
+- Chia ngẫu nhiên theo seed=42, tỷ lệ 70/15/15 (đồng bộ với `data/split_manifest.csv`).
+- Baseline và RandomForest được đánh giá trên cùng tập Test.
+- RandomForest được fit trên Train+Validation; tập Test không dùng để chọn tham số.
 
-## Ket qua so sanh
+## Kết quả so sánh
 
-| Mo hinh | MAE (ty VND) | RMSE (ty VND) | R2 |
+| Mô hình | MAE (tỷ VNĐ) | RMSE (tỷ VNĐ) | R² |
 |---|---:|---:|---:|
-| Baseline median | 1.326 | 1.532 | -0.0402 |
-| Ridge | 1.312 | 1.536 | -0.0449 |
+| Baseline median | 1.425 | 1.716 | -0.0312 |
+| RandomForest | 0.325 | 0.436 | 0.9333 |
 
-MAE cua Ridge thay doi 1.06% so voi Baseline (so am nghia la MAE giam).
-R2 am neu xuat hien cho thay mo hinh tren tap Test kem hon du doan bang gia tri trung binh cua tap Test theo dinh nghia R2; can xem day la han che, khong nen tuyen bo mo hinh tot.
+MAE của RandomForest thay đổi **-77.16%** so với Baseline (số âm nghĩa là MAE giảm).
 
-## Sai so theo nhom
+## Sai số theo nhóm
 
-### Theo khu vuc
+### Theo khu vực
 
-| Khu vuc | So mau | MAE (ty VND) |
+| Khu vực | Số mẫu | MAE (tỷ VNĐ) |
 |---|---:|---:|
-| Bình Thạnh | 19 | 1.524 |
-| Gò Vấp | 12 | 1.220 |
-| Quận 10 | 8 | 1.438 |
-| Quận 2 | 16 | 1.286 |
-| Quận 4 | 18 | 0.962 |
-| Quận 7 | 10 | 1.249 |
-| Quận B | 14 | 1.444 |
-| Thủ Đức | 16 | 1.135 |
-| Tân Bình | 10 | 1.753 |
+| Bình Thạnh | 15 | 0.472 |
+| Bình Tân | 9 | 0.226 |
+| Gò Vấp | 10 | 0.181 |
+| Quận 10 | 22 | 0.338 |
+| Quận 2 | 8 | 0.557 |
+| Quận 4 | 15 | 0.322 |
+| Quận 7 | 15 | 0.311 |
+| Thủ Đức | 17 | 0.336 |
+| Tân Bình | 12 | 0.166 |
 
-### Theo dien tich
+### Theo diện tích
 
-| Nhom dien tich | So mau | MAE (ty VND) |
+| Nhóm diện tích | Số mẫu | MAE (tỷ VNĐ) |
 |---|---:|---:|
-| <=50 m2 | 37 | 1.314 |
-| 50-70 m2 | 24 | 1.265 |
-| 70-90 m2 | 46 | 1.216 |
-| >90 m2 | 16 | 1.654 |
+| <=50 m2 | 25 | 0.180 |
+| 50-70 m2 | 30 | 0.316 |
+| 70-90 m2 | 37 | 0.316 |
+| >90 m2 | 31 | 0.464 |
 
-### Theo so phong ngu
+### Theo số phòng ngủ
 
-| So phong ngu | So mau | MAE (ty VND) |
+| Số phòng ngủ | Số mẫu | MAE (tỷ VNĐ) |
 |---|---:|---:|
-| 0.0 | 5 | 1.782 |
-| 1.0 | 17 | 1.278 |
-| 2.0 | 68 | 1.204 |
-| 3.0 | 33 | 1.480 |
+| 0 | 8 | 0.122 |
+| 1 | 21 | 0.230 |
+| 2 | 55 | 0.303 |
+| 3 | 39 | 0.450 |
 
-## Han che va cach dien giai
+## Hạn chế và cách diễn giải
 
-- Du lieu chi co 812 mau va cac dac trung dang dung gom area_name, area_m2, bedrooms.
-- Chia tap la random split; tai lieu huong dan uu tien chia theo nhom can ho hoac thoi gian neu co du lieu phu hop. Hien chua co bang chung property_group_id/posted_at trong CSV sach.
-- MAE theo nhom co it mau chi mang tinh tham khao; khong ket luan manh tu nhom nho.
-- Day la bao cao danh gia lai voi cau hinh Ridge alpha=1.0 trong train.py. Neu chon tham so moi tu tune.py, can cap nhat train.py, train lai va chot lai ket qua Test theo quy trinh nghiem thu.
+- Bộ dữ liệu gồm 820 mẫu với 3 đặc trưng đầu vào: `area_name`, `area_m2`, `bedrooms`.
+- Nguồn dữ liệu hiện là `nhatot_fallback_raw` (dữ liệu dự phòng cố định seed=42); cần thay bằng tin đăng thu thập thực tế trước khi triển khai thương mại.
+- Giá dự đoán là giá rao bán tham khảo, không phải giá giao dịch đã xác thực.
