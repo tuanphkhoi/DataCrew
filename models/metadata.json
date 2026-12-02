@@ -1,6 +1,12 @@
 {
-    "model_name": "Ridge",
-    "model_version": "1.0",
+    "model_name": "RandomForest",
+    "model_version": "1.1",
+    "model_params": {
+        "n_estimators": 200,
+        "max_depth": 10,
+        "min_samples_split": 2,
+        "min_samples_leaf": 3
+    },
     "features_numeric": [
         "area_m2",
         "bedrooms"
@@ -10,25 +16,35 @@
     ],
     "target": "price_vnd",
     "target_unit": "VND",
-    "baseline_median_train_vnd": 3770000000.0,
+    "baseline_median_train_vnd": 4270000000.0,
     "random_state": 42,
     "split_ratio": {
         "train": 0.7,
         "validation": 0.15,
         "test": 0.15
     },
-    "row_count_after_basic_checks": 812,
-    "train_rows": 568,
-    "validation_rows": 121,
+    "row_count_after_basic_checks": 820,
+    "train_rows": 574,
+    "validation_rows": 123,
     "test_rows": 123,
-    "test_metrics": {
-        "MAE_VND": 1312003743.0788305,
-        "RMSE_VND": 1535687060.370882,
-        "R2": -0.04490055336284904
+    "data_ranges": {
+        "area_m2": {
+            "min": 25.0,
+            "max": 115.0
+        },
+        "bedrooms": {
+            "min": 0,
+            "max": 3
+        }
     },
-    "created_at": "2026-11-09T13:33:05",
-    "python_version": "3.13.5",
-    "scikit_learn_version": "1.8.0",
+    "test_metrics": {
+        "MAE_VND": 325473405.9879891,
+        "RMSE_VND": 436466435.79693764,
+        "R2": 0.9332975128745706
+    },
+    "created_at": "2026-12-02T23:44:28",
+    "python_version": "3.14.10",
+    "scikit_learn_version": "1.9.1",
     "data_file": "bds_hcm_du_lieu_sach_tuan3.csv",
-    "note": "Random split used because source data has no property_group_id or posted_at. Confirm split with SV1."
+    "note": "Random split 70/15/15 (seed=42) đồng bộ với data/split_manifest.csv."
 }

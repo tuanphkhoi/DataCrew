@@ -1,0 +1,42 @@
+{
+    "model_name": "RandomForest",
+    "model_version": "1.1",
+    "MAE_VND": 325473405.9879893,
+    "RMSE_VND": 436466435.7969378,
+    "R2": 0.9332975128745706,
+    "target_unit": "VND",
+    "baseline_median_train_vnd": 4270000000.0,
+    "baseline": {
+        "model": "Baseline_Median",
+        "MAE_VND": 1424715447.1544716,
+        "RMSE_VND": 1716167501.8217025,
+        "R2": -0.031239811483141144,
+        "test_rows": 123,
+        "split_method": "random 70/15/15, seed=42",
+        "target_unit": "VND"
+    },
+    "models": [
+        {
+            "model": "Baseline_Median",
+            "MAE_VND": 1424715447.1544716,
+            "RMSE_VND": 1716167501.8217025,
+            "R2": -0.031239811483141144,
+            "test_rows": 123,
+            "split_method": "random 70/15/15, seed=42",
+            "target_unit": "VND"
+        },
+        {
+            "model": "RandomForest",
+            "MAE_VND": 325473405.9879893,
+            "RMSE_VND": 436466435.7969378,
+            "R2": 0.9332975128745706,
+            "test_rows": 123,
+            "split_method": "random 70/15/15, seed=42",
+            "target_unit": "VND"
+        }
+    ],
+    "split_method": "random 70/15/15, seed=42",
+    "train_rows": 574,
+    "validation_rows": 123,
+    "test_rows": 123
+}

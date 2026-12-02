@@ -1,5 +1,5 @@
 # TỪ ĐIỂN DỮ LIỆU (DATA DICTIONARY) – ĐỀ TÀI REAL ESTATE PRICE PREDICTION
-* **Người thực hiện:** Phan Văn Tấn Khoa (MSSV: 2613671 – SV1)
+* **Người thực hiện:** Phan Văn Tấn Khoa (MSSV: 2613571 – SV1)
 * **Mã đầu việc môn học:** D2 (Tuần 1–2)
 * **Phiên bản dữ liệu gốc:** v1.0.0 (Ngày tải: 2026-10-20)
 
