@@ -1,5 +1,8 @@
 # DataCrew – Dự đoán giá rao bán căn hộ tại TP.HCM
 
+🌐 **Website chạy online 24/7 (Netlify):** **https://datacrew-bds-hcm.netlify.app**  
+*(Đã tích hợp cả Frontend React lẫn API dự đoán `RandomForest-v1.1` trên Netlify Functions — chạy 24/7 kể cả khi tắt máy cá nhân).*
+
 Hệ thống học máy và ứng dụng web dự đoán giá rao bán căn hộ tại TP.HCM gồm 4 thành phần đồng bộ:
 * **Dữ liệu & EDA (SV1):** `src/data raw.py`, `src/clean-d2.py`, `src/clean_tuan3.py`, `data/`, `reports/eda_report.md`, `reports/bds_hcm_dashboard.html`
 * **Mô hình học máy (SV2):** `src/model/tune.py`, `train.py`, `evaluate.py`, `models/pipeline.joblib`, `models/metadata.json`, `reports/metrics.csv`, `reports/model_metrics.json`
@@ -38,7 +41,7 @@ Kiểm tra nhanh:
 
 ## 3. Chạy Frontend (React + Vite – cổng `5173`, hoặc mở file `.html` độc lập)
 
-* **Cách nhanh nhất (không cần Node.js / `npm`):** nhấn đúp mở trực tiếp file **`frontend/datacrew-web.html`** bằng trình duyệt (Chrome/Edge). Cả 4 trang hoạt động ngay và tự gọi Backend tại `http://127.0.0.1:8000` khi Backend đang bật.
+* **Cách nhanh nhất (không cần Node.js / `npm` / Backend cục bộ):** mở thẳng link **https://datacrew-bds-hcm.netlify.app**, hoặc nhấn đúp file **`frontend/datacrew-web.html`** bằng Chrome/Edge (đã trỏ sẵn về API 24/7 tại `https://datacrew-bds-hcm.netlify.app/api`).
 * **Chế độ phát triển (React + Vite):**
 ```bash
 cd frontend/bds-frontend

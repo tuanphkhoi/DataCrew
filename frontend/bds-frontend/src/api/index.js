@@ -16,7 +16,7 @@ import { computeStats } from '../lib/stats.js';
 const IS_STANDALONE =
   import.meta.env.VITE_STANDALONE === '1' ||
   (typeof window !== 'undefined' && window.location.protocol === 'file:');
-const DEFAULT_BASE_URL = IS_STANDALONE ? 'http://127.0.0.1:8000' : '/api';
+const DEFAULT_BASE_URL = IS_STANDALONE ? 'https://datacrew-bds-hcm.netlify.app/api' : '/api';
 const BASE_URL = (import.meta.env.VITE_API_URL || DEFAULT_BASE_URL).replace(/\/$/, '');
 
 /** Lỗi từ API. status = mã HTTP (422 = nhập sai, 0 = không kết nối được), fields = lỗi theo từng ô. */
