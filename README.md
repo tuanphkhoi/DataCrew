@@ -36,13 +36,16 @@ Kiểm tra nhanh:
 
 ---
 
-## 3. Chạy Frontend (React + Vite – cổng `5173`)
+## 3. Chạy Frontend (React + Vite – cổng `5173`, hoặc mở file `.html` độc lập)
 
+* **Cách nhanh nhất (không cần Node.js / `npm`):** nhấn đúp mở trực tiếp file **`frontend/datacrew-web.html`** bằng trình duyệt (Chrome/Edge). Cả 4 trang hoạt động ngay và tự gọi Backend tại `http://127.0.0.1:8000` khi Backend đang bật.
+* **Chế độ phát triển (React + Vite):**
 ```bash
 cd frontend/bds-frontend
 npm install
 npm run dev
 ```
+*(Chạy `npm run build:html` để đóng gói lại `frontend/datacrew-web.html` sau khi sửa code Frontend).*
 
 Mở trình duyệt tại **`http://localhost:5173`**. `vite.config.js` tự chuyển tiếp `/api/...` sang `http://127.0.0.1:8000`.
 

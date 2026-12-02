@@ -13,7 +13,11 @@ import { BEDROOM_OPTIONS, DATA_AREA_MAX, DATA_AREA_MIN, DATA_BEDROOMS_MAX, DISTR
 import { formatDecimal } from '../lib/format.js';
 import { computeStats } from '../lib/stats.js';
 
-const BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
+const IS_STANDALONE =
+  import.meta.env.VITE_STANDALONE === '1' ||
+  (typeof window !== 'undefined' && window.location.protocol === 'file:');
+const DEFAULT_BASE_URL = IS_STANDALONE ? 'http://127.0.0.1:8000' : '/api';
+const BASE_URL = (import.meta.env.VITE_API_URL || DEFAULT_BASE_URL).replace(/\/$/, '');
 
 /** Lỗi từ API. status = mã HTTP (422 = nhập sai, 0 = không kết nối được), fields = lỗi theo từng ô. */
 export class ApiError extends Error {

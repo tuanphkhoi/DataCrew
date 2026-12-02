@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:html": "node tools/build_standalone.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
