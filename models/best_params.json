@@ -1,0 +1,17 @@
+{
+    "selection_metric": "MAE_VND on validation",
+    "test_used_for_selection": false,
+    "seed": 42,
+    "train_rows": 568,
+    "validation_rows": 121,
+    "best_model": "Ridge",
+    "best_params": {
+        "alpha": 0.01
+    },
+    "validation_metrics": {
+        "MAE_VND": 1241257380.3528557,
+        "RMSE_VND": 1426552283.0863304,
+        "R2": -0.003109636662055104
+    },
+    "note": "Chi la ket qua tim kiem tham so tren validation. Chua tu dong thay doi models/pipeline.joblib hoac danh gia lai Test."
+}
